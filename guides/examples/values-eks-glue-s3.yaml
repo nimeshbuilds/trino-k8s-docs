@@ -1,6 +1,12 @@
 # Data lake on Amazon S3 with AWS Glue, on EKS.
 # Chart: trino 1.45.0 (Trino 484).
 #
+# WARNING: This file does not set authenticationType or auth. Used alone it
+# inherits an unauthenticated cluster from the vendored chart defaults
+# (empty authenticationType and empty auth). Always also pass
+# -f values-secured.yaml, after this file and any other overlays, unless you
+# have an equivalent authentication overlay.
+#
 # Replace: the region, the IAM role ARN (IRSA only), node selectors and sizes.
 # The ServiceAccount needs an IAM role through EKS Pod Identity or IRSA with
 # access to Glue and to the data buckets. See guides/06-catalogs-glue-s3.md.

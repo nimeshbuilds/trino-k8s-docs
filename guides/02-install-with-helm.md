@@ -33,7 +33,7 @@ Start from one of the example files:
 | File | Use |
 |---|---|
 | [examples/values-minimal.yaml](examples/values-minimal.yaml) | Smallest sensible cluster with explicit resources |
-| [examples/values-eks-glue-s3.yaml](examples/values-eks-glue-s3.yaml) | Data lake on S3 with Glue, Hive and Iceberg catalogs |
+| [examples/values-eks-glue-s3.yaml](examples/values-eks-glue-s3.yaml) | Data lake on S3 with Glue, Hive and Iceberg catalogs. Unauthenticated unless layered with [examples/values-secured.yaml](examples/values-secured.yaml) |
 | [examples/values-fault-tolerant.yaml](examples/values-fault-tolerant.yaml) | Task retries with an S3 exchange |
 | [examples/values-autoscaling-keda.yaml](examples/values-autoscaling-keda.yaml) | KEDA autoscaling with graceful shutdown |
 | [examples/values-secured.yaml](examples/values-secured.yaml) | Password authentication, shared secret, file-based access control |

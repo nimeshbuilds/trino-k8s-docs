@@ -50,7 +50,7 @@ The Description column holds the first paragraph only. "Example" means the READM
 | `config.serverConfig."http-server.http.enabled"` | bool | `true` |  |  |
 | `config.dataStore.jdbcUrl` | string | `"jdbc:postgresql://localhost:5432/gateway"` | The connection details for the backend database for Trino Gateway and Trino query history |  |
 | `config.dataStore.user` | string | `"postgres"` |  |  |
-| `config.dataStore.password` | string | `"mysecretpassword"` |  |  |
+| `config.dataStore.password` | string | public sample default (see upstream); do not use; set via Secret, see [examples/values-gateway.yaml](../examples/values-gateway.yaml) |  |  |
 | `config.dataStore.driver` | string | `"org.postgresql.Driver"` |  |  |
 | `config.clusterStatsConfiguration.monitorType` | string | `"INFO_API"` |  |  |
 

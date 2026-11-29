@@ -202,7 +202,7 @@ catalogs:
     s3.region=us-east-1
 ```
 
-Full example: [examples/values-eks-glue-s3.yaml](examples/values-eks-glue-s3.yaml).
+Full example: [examples/values-eks-glue-s3.yaml](examples/values-eks-glue-s3.yaml). Used alone it is unauthenticated; also pass [examples/values-secured.yaml](examples/values-secured.yaml).
 
 ## Table redirection between catalogs
 
