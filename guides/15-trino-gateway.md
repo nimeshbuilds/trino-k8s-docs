@@ -33,49 +33,33 @@ Requirements:
 
 ## Install with Helm
 
+Warning: the vendored chart's default `dataStore` password, at [upstream/charts/charts/gateway/values.yaml](../upstream/charts/charts/gateway/values.yaml) lines 57-59, is a public sample value and is not for real use. Do not install from the chart defaults. Use the first-party overlay [examples/values-gateway.yaml](examples/values-gateway.yaml), which takes the database user and password from a Kubernetes Secret through environment variables and sets no password literal.
+
+Create the Secret first, with keys `DB_USER` and `DB_PASSWORD` only (the example name is `trino-gateway-db` in the `trino-gateway` namespace), then install:
+
 ```bash
 helm repo add trino https://trinodb.github.io/charts
 helm install trino-gateway trino/trino-gateway -n trino-gateway --create-namespace \
-  --version 1.22.0 -f gateway-values.yaml
+  --version 1.22.0 -f examples/values-gateway.yaml
 ```
 
-```yaml
-replicaCount: 2
+The overlay's datastore and Secret wiring:
 
+```yaml
 config:
-  serverConfig:
-    node.environment: production
-    http-server.http.enabled: true
-    http-server.http.port: 8080
   dataStore:
     jdbcUrl: jdbc:postgresql://gateway-db.example.internal:5432/gateway
-    user: ${ENV:DB_USER}
-    password: ${ENV:DB_PASSWORD}
+    user: "${ENV:DB_USER}"
+    password: "${ENV:DB_PASSWORD}"
     driver: org.postgresql.Driver
-  clusterStatsConfiguration:
-    monitorType: INFO_API
-  routingRules:
-    rulesEngineEnabled: true
-    rulesType: FILE
-    rulesConfigPath: /etc/routing-rules/rules.yaml
-
 envFrom:
   - secretRef:
       name: trino-gateway-db
-
-volumes:
-  - name: routing-rules
-    configMap:
-      name: trino-gateway-routing-rules
-volumeMounts:
-  - name: routing-rules
-    mountPath: /etc/routing-rules
-
-service:
-  type: ClusterIP
 ```
 
-The whole gateway configuration is the `config` value, rendered as the gateway's YAML configuration file. Every chart value is indexed in [reference/helm-values-index-gateway.md](reference/helm-values-index-gateway.md), and described in the [chart README](../upstream/charts/charts/gateway/README.md). Secrets handling in the configuration file is described in the installation page under "Secrets in configuration file".
+Replace the JDBC URL for your database. Replicas, the routing-rules volume and the ClusterIP Service are in the same file.
+
+The whole gateway configuration is the `config` value, rendered as the gateway's YAML configuration file. Every chart value is indexed in [reference/helm-values-index-gateway.md](reference/helm-values-index-gateway.md), and described in the [chart README](../upstream/charts/charts/gateway/README.md). Secrets handling in the configuration file is described in the installation page under "Secrets in configuration file". Chart 1.22.0 exposes `envFrom`, not a per-variable `env` / `secretKeyRef` value; the overlay uses `envFrom` plus `${ENV:...}` so the Secret is referenced by name and key only.
 
 Run at least two replicas. Gateway instances are stateless apart from the database, so they scale horizontally behind a Service.
 

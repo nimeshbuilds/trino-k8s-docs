@@ -1,0 +1,54 @@
+# Trino Gateway values. Chart: trino-gateway 1.22.0 (Gateway 22).
+# Install, from this directory:
+#   helm install trino-gateway trino/trino-gateway -n trino-gateway --create-namespace \
+#     --version 1.22.0 -f values-gateway.yaml
+#
+# WARNING: The vendored chart's default dataStore password
+# (upstream/charts/charts/gateway/values.yaml lines 57-59) is a public sample
+# value and is not for real use. This overlay sets no password literal.
+#
+# Create a Secret first (name and keys are examples):
+#   kubectl create secret generic trino-gateway-db -n trino-gateway \
+#     --from-literal=DB_USER=<user> --from-literal=DB_PASSWORD=<password>
+# The chart reads those through envFrom and ${ENV:...} placeholders in
+# config.dataStore. Chart 1.22.0 has no values.env hook, so individual
+# secretKeyRef entries are not a chart value; envFrom plus the placeholders
+# is the supported way to pass the Secret by name and key.
+# envFrom imports every key in the Secret as an environment variable, so use
+# a dedicated Secret that holds only the DB credentials.
+#
+# Replace the JDBC URL, and mount your own routing rules ConfigMap.
+
+replicaCount: 2
+
+config:
+  serverConfig:
+    node.environment: production
+    http-server.http.enabled: true
+    http-server.http.port: 8080
+  dataStore:
+    jdbcUrl: jdbc:postgresql://gateway-db.example.internal:5432/gateway
+    user: "${ENV:DB_USER}"
+    password: "${ENV:DB_PASSWORD}"
+    driver: org.postgresql.Driver
+  clusterStatsConfiguration:
+    monitorType: INFO_API
+  routingRules:
+    rulesEngineEnabled: true
+    rulesType: FILE
+    rulesConfigPath: /etc/routing-rules/rules.yaml
+
+envFrom:
+  - secretRef:
+      name: trino-gateway-db
+
+volumes:
+  - name: routing-rules
+    configMap:
+      name: trino-gateway-routing-rules
+volumeMounts:
+  - name: routing-rules
+    mountPath: /etc/routing-rules
+
+service:
+  type: ClusterIP

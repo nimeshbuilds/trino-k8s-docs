@@ -1,7 +1,10 @@
 # Fault-tolerant execution with task retries and an S3 exchange.
 # Chart: trino 1.45.0 (Trino 484). Layer on top of another values file:
 #   helm upgrade trino trino/trino -n trino --version 1.45.0 \
-#     -f values-eks-glue-s3.yaml -f values-fault-tolerant.yaml
+#     -f values-eks-glue-s3.yaml -f values-fault-tolerant.yaml -f values-secured.yaml
+#
+# values-eks-glue-s3.yaml is unauthenticated unless values-secured.yaml (or an
+# equivalent authentication overlay) is also passed.
 #
 # Replace the bucket name and region. The Trino IAM role needs read, write,
 # delete and list on the bucket. Add a lifecycle rule that expires objects.
